@@ -22,7 +22,7 @@ trait Search
     public function highlight($text): string
     {
         // Erzeugen Sie das hervorgehobene Wort mit HTML-Tag
-        $highlighted = '<span style="color: red;font-weight: bold">' . Str::trim($this->search) . '</span>';
+        $highlighted = '<span style="color: red;font-weight: bold">'.Str::trim($this->search).'</span>';
 
         // Ersetzen Sie das Wort im Text durch das hervorgehobene Wort (unabhängig von Groß- und Kleinschreibung)
         return str_ireplace(Str::trim($this->search), $highlighted, $text);
@@ -56,9 +56,18 @@ trait Search
             ->toString();
 
         if ($searchString !== '' && count($searchFields) > 0) {
-            $query = $query->where(function ($q) use ($searchFields, $searchString) {
+            $mainTable = app($this->model)->getTable();
+            $locale = $this->filterLocale();
+
+            $query = $query->where(function ($q) use ($searchFields, $searchString, $mainTable, $locale) {
                 foreach ($searchFields as $field) {
-                    $q->orWhereRaw('LOWER(' . $field . ') LIKE ?', ['%' . $searchString . '%']);
+                    $fieldName = str_contains($field, '.') ? substr($field, strrpos($field, '.') + 1) : $field;
+
+                    if ($this->isTranslatableField($fieldName, $mainTable)) {
+                        $q->orWhereRaw("LOWER({$field}->>'{$locale}') LIKE ?", ['%'.$searchString.'%']);
+                    } else {
+                        $q->orWhereRaw('LOWER('.$field.') LIKE ?', ['%'.$searchString.'%']);
+                    }
                 }
             });
         }

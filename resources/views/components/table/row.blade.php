@@ -52,7 +52,8 @@
                         @break
                     @case('actions')
                         <x-dataTable::column-types.actions :column="$column"
-                                                           :value="$this->getFieldData($column->getField(), $data)"/>
+                                                           :value="$this->getFieldData($column->getField(), $data)"
+                                                           :data="$data"/>
                         @break
                     @default
                         <x-dataTable::column-types.default :column="$column"

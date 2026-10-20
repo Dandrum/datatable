@@ -1,4 +1,4 @@
-@props(['column', 'value'])
+@props(['column', 'value', 'data'])
 
 <div class="flex space-x-1 align-content-center">
     @if($column->getViewRoute())
@@ -25,6 +25,52 @@
                 </x-button>
             </a>
             @if($column->getEditPermission())
+            @endcan
+        @endif
+    @endif
+
+    @if($column->getDispatchEvent())
+        @if($column->getDispatchPermission())
+            @can($column->getDispatchPermission())
+            @endif
+            <x-button
+                type="button"
+                wire:click="$dispatch('{{ $column->getDispatchEvent() }}', { linkId: {{ (int) $value }} })"
+                class="bg-blue-600"
+            >
+                <i class="fa-solid {{ $column->getDispatchIcon() }}"></i>
+            </x-button>
+            @if($column->getDispatchPermission())
+            @endcan
+        @endif
+    @endif
+
+    @if($column->getCopyField())
+        <div x-data="{ copied: false }">
+            <x-button
+                type="button"
+                @click="navigator.clipboard.writeText(@js(data_get($data, $column->getCopyField()))); copied = true; setTimeout(() => copied = false, 2000)"
+                class="bg-gray-500"
+            >
+                <i class="fa-solid fa-copy" x-show="!copied"></i>
+                <i class="fa-solid fa-check" x-show="copied" style="display: none"></i>
+            </x-button>
+        </div>
+    @endif
+
+    @if($column->getToggleRoute())
+        @php($toggled = (bool) data_get($data, $column->getToggleField()))
+        @if($column->getTogglePermission())
+            @can($column->getTogglePermission())
+            @endif
+            <form method="POST" action="{{ route($column->getToggleRoute(), $value) }}" style="display: inline">
+                {{ csrf_field() }}
+                {{ method_field('PATCH') }}
+                <x-button type="submit" class="bg-yellow-600">
+                    <i class="fa-solid {{ $toggled ? 'fa-box-open' : 'fa-box-archive' }}"></i>
+                </x-button>
+            </form>
+            @if($column->getTogglePermission())
             @endcan
         @endif
     @endif
