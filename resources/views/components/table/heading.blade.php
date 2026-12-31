@@ -5,7 +5,7 @@
     @foreach($columns as $column)
         @if(!$column->isHidden())
             <th scope="col"
-                class="px-2 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                class="px-2 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-900">
                 @if($column->isSortable())
                     <x-dataTable::table.heading-column-sortable :column="$column"/>
                     @continue
